@@ -1,0 +1,2 @@
+regexp:LCMeter/LCMeter.[sb]#[1-9]
+regexp:.*/eagle.epf
