@@ -1,197 +1,188 @@
 //
-// Processor 12F629
+// Processor 12F629 12F635
 //
 
 #define _XTAL_FREQ 14318180.0
 
 #include <htc.h>
 
+// high speed crystal
 // do not protect memory
 // brown-out reset disabled
 // MCLR pin function disabled
 // power-up timer enabled
 // watchdog timer disabled
-__CONFIG(UNPROTECT & BORDIS & MCLRDIS & PWRTEN & WDTDIS);
+
+__CONFIG(HS & UNPROTECT & BORDIS & MCLREN & PWRTEN & WDTDIS);
 
 #include "global.h"
 
 char state = SLEEPING;
-unsigned int dimmstep = 1;
-unsigned int duty = 0;
-
-void init(void)
-{
-  GPIO = 0;
-
+char pwm_step = 0;
+char dimm_direction = DIMM_UP;
   
-  WPU = 0xFF;         // enable individual weak pull-ups
-  OPTION = ~GPPU;     // global enable weak pull-ups
-  
-	// port directions: 1=input, 0=output
-	// PORT 1:0 - Output
-	// PORT 2   - Input
-	TRISIO = TRISIO_CONFIG;		
-	
-}
 
-void delay_sec(char i)
+void pwm(char step)
 {
-  while(i)
+  if (step > PWM_STEP_MAX) 
   {
-    char j = 20;
-    while(j)
-    {
-    	__delay_ms(50);
-    	__delay_ms(50);
-      --j;    	
-    }
-    
-	  --i;
-	};
-  
-}
-
-void pwm(short duty)
-{
-  if (duty < PWM_MIN) 
-  {
-    pwm_on = 0;
-    pwm_off = 0xFF;
-  }
-  else if (duty > PWM_MAX) 
-  {
-    pwm_on = 0xFF;
-    pwm_off = 0;
+    pwm_on = pwm_duty[PWM_STEP_MAX];
   }    
   else
   {
-    pwm_on = duty;
-    pwm_off = 0xff - duty;
-  }  
+    pwm_on = pwm_duty[step];
+  }
 }  
 
-void activate(void)
+// start - dimmer value at start 
+//         DIMM_MAX - maximal lighting
+//         DIMM_MIN - dark
+void init_dimm(unsigned short start)
 {
-  if (BUTTON_PRESSED)
+  if (start == DIMM_MIN)
   {
-    if (t_press < TIME_DIMMER_MODE)
-    {
-      // do nothing, wait
-    }
-    else
-    {
-      pwm(PWM_MIN);
-      t_dimm = 0;
-      state = DIMMING;
-    }
+    dimm_direction = DIMM_UP;
+    pwm_step = PWM_STEP_MIN;
   }
   else
   {
-    pwm(PWM_100);
-    state = HOLD;
-  }    
+    dimm_direction = DIMM_DOWN;
+    pwm_step = PWM_STEP_MAX;
+  }  
+  pwm(pwm_step);
+  t_dimm = 0;
 }
-
-void deactivate(void)
-{
-  if (BUTTON_PRESSED)
-  {
-  }
-  else
-  {
-    pwm(PWM_0);
-    POWER_OFF;
-    state = SLEEPING;
-  }    
-}
-
-void wakeup(void)
-{
-  pwm(PWM_0);
-  POWER_ON;
   
-  state = ACTIVATE;
-}      
-
-void sleeping(void)
+void dimm(void)
 {
-  SLEEP();
-  // do nothing - just sleep
-}
-
-void dimming(void)
-{
-  if (BUTTON_PRESSED)
+  if (dimm_direction == DIMM_UP)
   {
-    if (t_dimm < TIME_DIMMER_STEP)
-    {
-      // do nothing - wait
-    }
-    else
-    {
-      duty += dimmstep;
-      if (duty == 0)
-      {
-        dimmstep = 1;
-      }
-      else if (duty == 0xFF)
-      {
-        dimmstep = -1;
-      }
-          
-      t_dimm = 0;
-      pwm(duty);
-    }    
+    ++pwm_step;
   }
   else
   {
-    state = HOLD;
+    --pwm_step;
   }    
+  
+  if (pwm_step <= PWM_STEP_MIN)
+  {
+    dimm_direction = DIMM_UP;
+  }
+  else if (pwm_step >= PWM_STEP_MAX)
+  {
+    dimm_direction = DIMM_DOWN;
+  }
+      
+  pwm(pwm_step);
 }
 
-void hold(void)
-{
-  if (BUTTON_PRESSED)
-  {
-    state = DEACTIVATE;
-  }  
-  else
-  {
-    // do nothing
-  }  
-}
-      
 void main(void)
 {
-	init();
+  WDA   = 0xFF;         // use pull-ups
+  WPUDA = 0x00;         // but disable all pull-ups
 
+  OPTION = OPTION_CONFIG; 
+  
+  CMCON0 = 0x07;        // Digital I/O
+  GPIO = 0;
+  
+	TRISIO = 0b11111100;	// GP<1:0> output	
+  
+  TMR0 = TMR0_LOAD;
+    
+  state = SLEEPING;
+
+  // main loop	
   for(;;)
   {
     switch(state)
     {
       case SLEEPING: 
       {
-        sleeping(); 
+        POWER_OFF;
+
+        INTCON = 0x00;  // Disable all interrupts and clear flags
+        INTEDG = 1;     // rising edge trigger interrupt
+        INTE   = 1;     // Enable GPIO2 edge-triggered interrupt
+        
+        SLEEP();
+        
+        init_dimm(DIMM_MAX);
+        POWER_ON;
+        
+        INTE   = 0;     // Disable GPIO2 interrupt
+        INTF   = 0;     // Reset GPIO2 flag
+        
+        t_press = 0;
+        T0IF = 0;       // Reset TMR0 interrupt flag
+        T0IE = 1;       // Enable TMR0 interrupt
+        GIE  = 1;       // Enable Global interrupt
+        
+        while (t_press < 10)   // wait to determine BUTTON_PRESSED
+        {
+          asm("nop");
+        }  
+        
+        t_press = 0;
+        state = ACTIVATE;
+
         break;
-      }
+      }  
       case ACTIVATE:   
       {
-        activate();   
-        break;
-      }
-      case DIMMING:   
-      {
-        dimming();    
+        if (BUTTON_PRESSED)
+        {
+          if (t_press >= TIME_ACTIVATE_DIMMER)
+          {
+            t_dimm = 0;
+            state = DIMMING;
+          }
+        }
+        else
+        {
+          state = HOLD;
+        }    
         break;
       }
       case HOLD: 
       {
-        hold();  
+        if (BUTTON_PRESSED)
+        {
+          t_press = 0;
+          state = DEACTIVATE;
+        }  
+        break;
+      }
+      case DIMMING:   
+      {
+        if (BUTTON_PRESSED)
+        {
+          if (t_dimm >= TIME_DIMMER_STEP)
+          {
+            dimm();
+            t_dimm = 0;
+          }    
+        }
+        else
+        {
+          state = HOLD;
+        }    
         break;
       }
       case DEACTIVATE:  
       {
-        deactivate();   
+        if (BUTTON_PRESSED)
+        {
+          if (t_press >= TIME_ACTIVATE_DIMMER)
+          {
+            t_dimm = 0;
+            state = DIMMING;
+          }  
+        }
+        else
+        {
+          state = SLEEPING;
+        }    
         break;
       }
     }  

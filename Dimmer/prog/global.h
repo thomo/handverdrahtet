@@ -13,12 +13,22 @@
 #define PIN_POWER   0
 #define PIN_LED     1
 
-#define TRISIO_CONFIG 0b11111100
+                      //0-------  global disable weak pull-ups
+                      //-x------
+                      //--0-----  TMR0 Source is internal clock
+                      //---x----
+                      //----0---  PreScaler to TMR0
+                      //-----001  PreScaler = 4
+#define OPTION_CONFIG 0b10000001
 
-#define BUTTON_PRESSED GPIO2 == 1
-#define POWER_ON  GPIO0 = 1
-#define POWER_OFF GPIO0 = 0
-  
+volatile char button_queue;
+
+#define BUTTON_PRESSED button_queue == 0xFF
+
+#define POWER_ON  GP0 = 1
+#define POWER_OFF GP0 = 0
+#define LED_ON    GP1 = 1
+#define LED_OFF   GP1 = 0  
 
 // FSM states
 #define SLEEPING  0  
@@ -27,19 +37,132 @@
 #define DIMMING   3
 #define HOLD  4
 
-// LED PWM VALUES
-#define PWM_100 0xFF
-#define PWM_0   0
+// PWM_STEP_XXX  - Number of PWM steps
+#define PWM_STEP_MIN 0
+#define PWM_STEP_MAX 99
 
-#define PWM_MAX 0xF0
-#define PWM_MIN 0x10
+#define DIMM_UP   1
+#define DIMM_DOWN 0
 
-#define TIME_DIMMER_MODE 0xA0
-#define TIME_DIMMER_STEP 0x0F
+#define DIMM_MAX  1
+#define DIMM_MIN  0
 
-volatile short pwm_on;
-volatile short pwm_off;
-volatile short t_press;
-volatile short t_dimm;
+#define TIME_ACTIVATE_DIMMER 0xF0
+#define TIME_DIMMER_STEP 0xA0
+
+#define TMR0_LOAD 200
+
+
+volatile char pwm_on;
+
+volatile char t_press;
+volatile char t_dimm;
+
+char isr_t_pwm;
+char isr_status;
+
+const char pwm_duty[PWM_STEP_MAX + 1] = {
+  10,
+  18,
+  32,
+  44,
+  55,
+  64,
+  72,
+  80,
+  87,
+  93,
+  99,
+  104,
+  109,
+  114,
+  118,
+  123,
+  127,
+  131,
+  134,
+  138,
+  141,
+  144,
+  147,
+  150,
+  153,
+  156,
+  159,
+  161,
+  164,
+  166,
+  168,
+  171,
+  173,
+  175,
+  177,
+  179,
+  181,
+  183,
+  185,
+  187,
+  189,
+  191,
+  192,
+  194,
+  196,
+  197,
+  199,
+  200,
+  202,
+  203,
+  205,
+  206,
+  208,
+  209,
+  211,
+  212,
+  213,
+  215,
+  216,
+  217,
+  218,
+  220,
+  221,
+  222,
+  223,
+  224,
+  225,
+  226,
+  228,
+  229,
+  230,
+  231,
+  232,
+  233,
+  234,
+  235,
+  236,
+  237,
+  238,
+  239,
+  240,
+  241,
+  242,
+  242,
+  243,
+  244,
+  245,
+  246,
+  247,
+  248,
+  249,
+  249,
+  250,
+  251,
+  252,
+  253,
+  253,
+  254,
+  255,
+  255
+};
+
 
 #endif

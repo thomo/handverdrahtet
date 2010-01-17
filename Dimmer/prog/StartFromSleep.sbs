@@ -1,0 +1,58 @@
+## SCL Builder Setup File: Do not edit!!
+
+## VERSION: 3.60.00.00
+## FORMAT:  v2.00.01
+## DEVICE:  PIC12F635
+
+## PINREGACTIONS
+cyc
+No Repeat
+--
+&
+## ADVPINREGACTIONS
+--
+&
+--
+COND1
+Any
+
+
+
+
+
+
+--
+&
+## CLOCK
+&
+## STIMULUSFILE
+&
+## RESPONSEFILE
+&
+## ASYNCH
+Pin
+GP2
+Pulse High
+10 cyc
+
+-1
+--
+Pin
+GP2
+Pulse Low
+100 cyc
+
+-1
+--
+Pin
+GP2
+Toggle
+
+
+-1
+--
+&
+## ADVANCEDSCL
+
+0
+&
