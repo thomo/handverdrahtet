@@ -102,6 +102,8 @@ void main(void)
         POWER_OFF;
 
         INTCON = 0x00;  // Disable all interrupts and clear flags
+        LED_OFF;
+
         INTEDG = 1;     // rising edge trigger interrupt
         INTE   = 1;     // Enable GPIO2 edge-triggered interrupt
         
