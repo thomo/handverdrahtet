@@ -13,13 +13,15 @@
 // power-up timer enabled
 // watchdog timer disabled
 
-__CONFIG(HS & UNPROTECT & BORDIS & MCLREN & PWRTEN & WDTDIS);
+__CONFIG(HS & UNPROTECT & BORDIS & MCLREN & PWRTEN & WDTDIS & 0x31FF);
 
 #include "global.h"
 
 char state = SLEEPING;
 char pwm_step = 0;
 char dimm_direction = DIMM_UP;
+
+char validate_counter;
   
 
 void pwm(char step)
@@ -78,7 +80,6 @@ void dimm(void)
 
 void main(void)
 {
-  WDA   = 0xFF;         // use pull-ups
   WPUDA = 0x00;         // but disable all pull-ups
 
   OPTION = OPTION_CONFIG; 
@@ -109,6 +110,31 @@ void main(void)
         
         SLEEP();
         
+        validate_counter = 0;
+        state = VALIDATE_WAKEUP;
+        break;
+      }
+      // glitch filter - checks the button x times for the next x*50 ms, 
+      // if the button is not pressed during this periode the wakeup appears because of a glitch and we can lay down again
+      case VALIDATE_WAKEUP:           
+      {
+      	__delay_ms(50);
+      	if (GP2)
+      	{
+        	++validate_counter;
+        	if (validate_counter == 4)
+        	{
+          	state = WAKEUP;
+          } 	
+        }
+        else
+        {
+          state = SLEEPING;
+        }
+        break;
+      }
+      case WAKEUP:
+      {            
         init_dimm(DIMM_MAX);
         POWER_ON;
         

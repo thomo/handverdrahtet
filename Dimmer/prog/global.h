@@ -25,6 +25,14 @@ volatile char button_queue;
 
 #define BUTTON_PRESSED button_queue == 0xFF
 
+#if	defined(_12F629)
+#define GP0 GPIO0
+#define GP1 GPIO1
+#define GP2 GPIO2
+#define WPUDA WPU
+#define CMCON0 CMCON
+#endif
+
 #define POWER_ON  GP0 = 1
 #define POWER_OFF GP0 = 0
 #define LED_ON    GP1 = 1
@@ -36,6 +44,8 @@ volatile char button_queue;
 #define ACTIVATE    2
 #define DIMMING   3
 #define HOLD  4
+#define VALIDATE_WAKEUP 5
+#define WAKEUP 6
 
 // PWM_STEP_XXX  - Number of PWM steps
 #define PWM_STEP_MIN 0
