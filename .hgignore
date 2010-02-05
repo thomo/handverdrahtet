@@ -1,4 +1,4 @@
-regexp:LCMeter/LCMeter.[sb]#[1-9]
+regexp:.*/.*\.[sbl]#[1-9]
 regexp:.*/eagle.epf
 relre:.*/prog/.*\.(as|cof|hxl|lst|map|mcs|obj|p1|pre|rlf|sdb|sym)
 relre:.*/prog/funclist
