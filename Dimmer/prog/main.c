@@ -168,7 +168,14 @@ void main(void)
         }
         else
         {
-          state = HOLD;
+          if (t_press >= TIME_ACTIVATE_RED_ALERT)
+          {
+            state = RED_ALERT;
+          }
+          else
+          {
+            state = HOLD;
+          }
         }    
         break;
       }
@@ -179,6 +186,22 @@ void main(void)
           t_press = 0;
           state = DEACTIVATE;
         }  
+        break;
+      }
+      case RED_ALERT:
+      {
+        if (BUTTON_PRESSED)
+        {
+          state = HOLD;
+        }
+        else
+        {  
+          if (t_dimm >= TIME_RED_ALERT_STEP)
+          {
+            dimm();
+            t_dimm = 0;
+          }    
+        }
         break;
       }
       case DIMMING:   

@@ -46,6 +46,7 @@ volatile char button_queue;
 #define HOLD  4
 #define VALIDATE_WAKEUP 5
 #define WAKEUP 6
+#define RED_ALERT 7
 
 // PWM_STEP_XXX  - Number of PWM steps
 #define PWM_STEP_MIN 0
@@ -58,7 +59,9 @@ volatile char button_queue;
 #define DIMM_MIN  0
 
 #define TIME_ACTIVATE_DIMMER 0xF0
-#define TIME_DIMMER_STEP 0xA0
+#define TIME_DIMMER_STEP 0x80
+#define TIME_ACTIVATE_RED_ALERT 0x70
+#define TIME_RED_ALERT_STEP 0x30
 
 #define TMR0_LOAD 200
 
@@ -173,109 +176,5 @@ const char pwm_duty[PWM_STEP_MAX +1] = {
 250,
 255
 };
-  
-const char pwm_duty_log[PWM_STEP_MAX + 1] = {
-  10,
-  18,
-  32,
-  44,
-  55,
-  64,
-  72,
-  80,
-  87,
-  93,
-  99,
-  104,
-  109,
-  114,
-  118,
-  123,
-  127,
-  131,
-  134,
-  138,
-  141,
-  144,
-  147,
-  150,
-  153,
-  156,
-  159,
-  161,
-  164,
-  166,
-  168,
-  171,
-  173,
-  175,
-  177,
-  179,
-  181,
-  183,
-  185,
-  187,
-  189,
-  191,
-  192,
-  194,
-  196,
-  197,
-  199,
-  200,
-  202,
-  203,
-  205,
-  206,
-  208,
-  209,
-  211,
-  212,
-  213,
-  215,
-  216,
-  217,
-  218,
-  220,
-  221,
-  222,
-  223,
-  224,
-  225,
-  226,
-  228,
-  229,
-  230,
-  231,
-  232,
-  233,
-  234,
-  235,
-  236,
-  237,
-  238,
-  239,
-  240,
-  241,
-  242,
-  242,
-  243,
-  244,
-  245,
-  246,
-  247,
-  248,
-  249,
-  249,
-  250,
-  251,
-  252,
-  253,
-  253,
-  254,
-  255,
-  255
-};
-
 
 #endif
