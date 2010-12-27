@@ -17,24 +17,13 @@ __CONFIG(HS & UNPROTECT & BORDIS & PWRTEN & WDTDIS & LVPDIS);
 
 #include "global.h"
 
-void led(int led0, int led1, int led2, int led3, int led4, int led5, int led6, int led7, int led8, int led9, int led10, int led11, int led12, int led13, int led14, int led15)
+void led2(char *line)
 {
-	leds[0] = led0;
-	leds[1] = led1;
-	leds[2] = led2;
-	leds[3] = led3;
-	leds[4] = led4;
-	leds[5] = led5;
-	leds[6] = led6;
-	leds[7] = led7;
-	leds[8] = led8;
-	leds[9] = led9;
-	leds[10] = led10;
-	leds[11] = led11;
-	leds[12] = led12;
-	leds[13] = led13;
-	leds[14] = led14;
-	leds[15] = led15;
+	int i;
+	for(i = 0; i < 16; ++i)
+	{
+		leds[i] = line[i];
+	}
 }
 
 void small_delay(void)
@@ -57,177 +46,61 @@ void middle_delay(void)
 
 void power_up_mode(void)
 {
-	led(0,0,0,0, 0,0,0,1, 1,0,0,0, 0,0,0,0);
-	middle_delay();
-	led(0,0,0,0, 0,0,1,2, 2,1,0,0, 0,0,0,0);
-	middle_delay();
-	led(0,0,0,0, 0,1,2,2, 2,2,1,0, 0,0,0,0);
-	middle_delay();
-	led(0,0,0,0, 1,2,2,2, 2,2,2,1, 0,0,0,0);
-	middle_delay();
-	led(0,0,0,1, 2,2,2,2, 2,2,2,2, 1,0,0,0);
-	middle_delay();
-	led(0,0,1,2, 2,2,2,2, 2,2,2,2, 2,1,0,0);
-	middle_delay();
-	led(0,1,2,2, 2,2,2,2, 2,2,2,2, 2,2,1,0);
-	middle_delay();
-	led(1,2,2,2, 2,2,2,2, 2,2,2,2, 2,2,2,1);
-	middle_delay();
-	led(2,2,2,2, 2,2,2,2, 2,2,2,2, 2,2,2,2);
-	middle_delay();
-	led(3,3,3,3, 3,3,3,3, 3,3,3,3, 3,3,3,3);
-	middle_delay();
+	int i;
+	char *line;
+
+	for(i = 0; i < 8; ++i)
+	{
+		line = power_up_sequence[i];
+		led2(line);
+		middle_delay();
+	}
 }
 
 void scan_mode(void)
 {
 	int i;
-	for(i = 0; i < 10; ++i)
+	char *line;
+
+	for(i = 0; i < 16; ++i)
 	{
-		led(3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(2,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(1,2,3,2,1,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,1,2,3,2,1,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,1,2,3,2,1,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,1,2,3,2,1,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,1,2,3,2,1,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,1,2,3,2,1,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,1,2,3,2,1,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,1,2,3,2,1,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,1,2,3,2,1,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,1,2,3,2,1,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,1,2,3,2,1,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,1,2,3,2,1); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,2); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,2); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,1,2,3,2,1); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,1,2,3,2,1,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,1,2,3,2,1,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,1,2,3,2,1,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,1,2,3,2,1,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,1,2,3,2,1,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,1,2,3,2,1,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,1,2,3,2,1,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,1,2,3,2,1,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,1,2,3,2,1,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,1,2,3,2,1,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(1,2,3,2,1,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(2,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
+		line = scan_sequence[i];
+		led2(line);
+		middle_delay();
+	}
+	for(i = 15; i != 0; --i)
+	{
+		line = scan_sequence[i];
+		led2(line);
+		middle_delay();
 	}
 }
 
 void standby_mode(void)
 {
 	int i;
-	for(i = 0; i < 5; ++i)
+	char *line;
+
+	for(i = 0; i < 16; ++i)
 	{
-		led(1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0); 
+		line = standby_sequence[i];
+		led2(line);
 		small_delay();
-		led(0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0); 
-		small_delay();
-		led(1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0); 
+	}
+	for(i = 15; i != 0; --i)
+	{
+		line = standby_sequence[i];
+		led2(line);
 		small_delay();
 	}
 }
+
 
 void pause_mode(void)
 {
 	int i;
 
-	led(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0); 
+	led2(off_sequence); 
 
 	for(i = 0; i < 20; ++i)
 	{
